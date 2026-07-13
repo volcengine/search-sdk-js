@@ -19,19 +19,19 @@ for (const file of ["dist/index.mjs", "dist/index.cjs", "dist/index.d.mts", "dis
   assert.equal(existsSync(path.join(projectRoot, file)), true, `Missing build artifact: ${file}`);
 }
 
-const tempRoot = await mkdtemp(path.join(tmpdir(), "search-node-smoke-"));
+const tempRoot = await mkdtemp(path.join(tmpdir(), "search-sdk-js-smoke-"));
 
 try {
   // Create a throwaway consumer project so Node and TypeScript resolve the
   // package through its public package name rather than local relative paths.
   await mkdir(path.join(tempRoot, "node_modules", "@volcengine"), { recursive: true });
-  await symlink(projectRoot, path.join(tempRoot, "node_modules", "@volcengine", "search-node"), "dir");
+  await symlink(projectRoot, path.join(tempRoot, "node_modules", "@volcengine", "search-sdk-js"), "dir");
 
   // Verify the ESM export map exposes the runtime API used by consumers.
   await writeFile(
     path.join(tempRoot, "runtime.mjs"),
     `
-      const runtime = await import("@volcengine/search-node");
+      const runtime = await import("@volcengine/search-sdk-js");
       assertPublicRuntime(runtime);
 
       function assertPublicRuntime(runtime) {
@@ -66,7 +66,7 @@ try {
   await writeFile(
     path.join(tempRoot, "runtime.cjs"),
     `
-      const runtime = require("@volcengine/search-node");
+      const runtime = require("@volcengine/search-sdk-js");
       if (typeof runtime.createSearchClient !== "function") throw new Error("missing createSearchClient");
       if (typeof runtime.SearchApiError !== "function") throw new Error("missing SearchApiError");
       if (typeof runtime.SearchTimeoutError !== "function") throw new Error("missing SearchTimeoutError");
@@ -84,13 +84,13 @@ try {
   await writeFile(
     path.join(tempRoot, "consumer.mts"),
     `
-      import { SearchApiError, SearchTimeoutError, createSearchClient } from "@volcengine/search-node";
+      import { SearchApiError, SearchTimeoutError, createSearchClient } from "@volcengine/search-sdk-js";
       import type {
         CreateSearchClientOptions,
         SearchClient,
         SearchRequest,
         SearchRequestOptions
-      } from "@volcengine/search-node";
+      } from "@volcengine/search-sdk-js";
 
       const apiKeyOptions: CreateSearchClientOptions = {
         apiKey: "test-api-key",
@@ -138,7 +138,7 @@ try {
   await writeFile(
     path.join(tempRoot, "consumer.cts"),
     `
-      import { SearchApiError, SearchTimeoutError, createSearchClient } from "@volcengine/search-node";
+      import { SearchApiError, SearchTimeoutError, createSearchClient } from "@volcengine/search-sdk-js";
 
       const client = createSearchClient({
         apiKey: "test-api-key",

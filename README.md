@@ -1,11 +1,11 @@
-# @volcengine/search-node
+# @volcengine/search-sdk-js
 
 Node.js SDK for Viking AI Search Open APIs.
 
 ## Install
 
 ```bash
-npm install @volcengine/search-node
+npm install @volcengine/search-sdk-js
 ```
 
 The package supports both ESM and CommonJS.
@@ -13,7 +13,7 @@ The package supports both ESM and CommonJS.
 ## Usage
 
 ```ts
-import { createSearchClient } from "@volcengine/search-node";
+import { createSearchClient } from "@volcengine/search-sdk-js";
 
 const client = createSearchClient({
   apiKey: process.env.API_KEY!,
@@ -157,7 +157,7 @@ Request body fields use the OpenAPI wire format, including snake_case field name
 Non-2xx responses throw `SearchApiError`.
 
 ```ts
-import { SearchApiError } from "@volcengine/search-node";
+import { SearchApiError } from "@volcengine/search-sdk-js";
 
 try {
   await client.search({

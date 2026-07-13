@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { createSearchClient } from "@volcengine/search-node";
+import { createSearchClient } from "@volcengine/search-sdk-js";
 
 // Local test usage:
 // 1. Fill in the required values below.

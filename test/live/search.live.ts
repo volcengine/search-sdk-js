@@ -106,7 +106,7 @@ describe("live Viking AI Search APIs", () => {
 
       for await (const chunk of client.chatSearch({
         application: live.application,
-        session_id: `search-node-live-${Date.now()}`,
+        session_id: `search-sdk-js-live-${Date.now()}`,
         input_message: {
           content: [{ type: "text", text: live.query }],
         },

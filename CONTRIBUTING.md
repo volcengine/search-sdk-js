@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve `@volcengine/search-node`. Keep changes focused,
+Thanks for helping improve `@volcengine/search-sdk-js`. Keep changes focused,
 tested, and consistent with the existing TypeScript style.
 
 ## Contributor License Agreement (CLA)
