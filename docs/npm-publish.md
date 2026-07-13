@@ -1,6 +1,6 @@
 # Publishing to npm
 
-Use the release script to publish `@volcengine/search-node` to the internal npm registry.
+Use the release script to publish `@volcengine/search-sdk-js` to the internal npm registry.
 
 The script checks the registry, npm login, and git upstream; verifies the package locally; bumps the package version; syncs the OpenAPI generator `npmVersion`; creates the release commit and tag; publishes to npm; smoke-tests the published package; and pushes the release commit and tag.
 
@@ -81,13 +81,13 @@ The publish flow:
 2. Requires `npm config get registry` to equal `https://registry.npmjs.org/`.
 3. Runs `npm whoami`.
 4. Fails if the target `vX.Y.Z` git tag already exists.
-5. Fails if `@volcengine/search-node@X.Y.Z` is already published.
+5. Fails if `@volcengine/search-sdk-js@X.Y.Z` is already published.
 6. Runs `npm version X.Y.Z --no-git-tag-version`.
 7. Updates `package.json` so `scripts.gen:openapi` uses the same `npmVersion=X.Y.Z`.
 8. Runs `npm run verify`.
 9. Creates commit `chore: release vX.Y.Z` and tag `vX.Y.Z`.
 10. Runs `npm publish --tag <tag>`.
-11. Verifies `npm view @volcengine/search-node@X.Y.Z version`, prints dist-tags, and smoke-tests an exact-version install with CJS and ESM imports.
+11. Verifies `npm view @volcengine/search-sdk-js@X.Y.Z version`, prints dist-tags, and smoke-tests an exact-version install with CJS and ESM imports.
 12. Pushes the release commit to the configured upstream and pushes the `vX.Y.Z` tag.
 
 If a step fails, the script stops and does not auto-revert version changes, commits, tags, or published packages.
@@ -127,7 +127,7 @@ Existing release version:
 
 ```bash
 git tag --list vX.Y.Z
-npm view @volcengine/search-node@X.Y.Z version
+npm view @volcengine/search-sdk-js@X.Y.Z version
 ```
 
 ## Local Package Inspection

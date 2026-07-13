@@ -157,7 +157,7 @@ function readOptionValue(args, index, optionName) {
 }
 
 function printHelp() {
-  console.log(`Publish @volcengine/search-node to the internal npm registry.
+  console.log(`Publish @volcengine/search-sdk-js to the internal npm registry.
 
 Successful releases push the release commit and git tag to the configured upstream.
 
@@ -392,7 +392,7 @@ function verifyPublishedPackage(packageName, version) {
 }
 
 function smokeTestPublishedPackage(packageName, version) {
-  const tempRoot = mkdtempSync(path.join(tmpdir(), "search-node-release-smoke-"));
+  const tempRoot = mkdtempSync(path.join(tmpdir(), "search-sdk-js-release-smoke-"));
   try {
     run("npm", ["init", "-y"], { cwd: tempRoot });
     run("npm", ["install", `${packageName}@${version}`], { cwd: tempRoot });
