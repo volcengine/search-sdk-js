@@ -1,98 +1,97 @@
 # Publishing to npm
 
-Use the release script to publish `@volcengine/search-sdk-js` to the internal npm registry.
+Use the release script to publish `@volcengine/search-sdk-js` to npm.
 
-The script checks the registry, npm login, and git upstream; verifies the package locally; bumps the package version; syncs the OpenAPI generator `npmVersion`; creates the release commit and tag; publishes to npm; smoke-tests the published package; and pushes the release commit and tag.
+## Before Publishing
 
-## Prerequisites
-
-Sign in before publishing:
+Make sure npm login succeeds, the current branch has an upstream, and tracked files are clean:
 
 ```bash
-npm login
 npm whoami
+git rev-parse --abbrev-ref --symbolic-full-name @{u}
+git status --short
 ```
 
-The release script requires a clean tracked git worktree and a configured upstream for the current branch. Untracked files are allowed, but changes to tracked files must be committed or reverted before running a release.
+The npm registry must be `https://registry.npmjs.org/`. Run `npm login` if `npm whoami` fails.
 
 ## Dry Run
 
-Run the full preflight and local verification flow without changing tracked files, creating git tags, publishing, or pushing:
+Always run a dry run first. Use the same options as the publish command, but replace `release:npm` with `release:npm:dry-run`:
 
 ```bash
-npm run release:npm:dry-run -- --bump patch
-```
-
-Other examples:
-
-```bash
+# Stable minor dry run
 npm run release:npm:dry-run -- --bump minor
-npm run release:npm:dry-run -- --bump prerelease --preid beta
-npm run release:npm:dry-run -- --version 0.3.0
+
+# Beta minor dry run
+npm run release:npm:dry-run -- --bump minor --preid beta
 ```
 
-## Publish
+A dry run checks the release without changing files, creating tags, publishing, or pushing.
 
-Patch release:
+## Stable Releases
 
 ```bash
+# Patch: 1.2.3 -> 1.2.4
 npm run release:npm -- --bump patch
-```
 
-Minor release:
-
-```bash
+# Minor: 1.2.3 -> 1.3.0
 npm run release:npm -- --bump minor
-```
 
-Major release:
-
-```bash
+# Major: 1.2.3 -> 2.0.0
 npm run release:npm -- --bump major
 ```
 
-Beta prerelease:
+Stable releases use the npm `latest` tag.
+
+## Beta Releases
+
+Add `--preid beta` to the same bump command. The version and npm `beta` tag are selected automatically.
 
 ```bash
-npm run release:npm -- --bump prerelease --preid beta --tag beta
+# Patch beta: 1.2.3 -> 1.2.4-beta.0
+npm run release:npm -- --bump patch --preid beta
+
+# Minor beta: 1.2.3 -> 1.3.0-beta.0
+npm run release:npm -- --bump minor --preid beta
+
+# Major beta: 1.2.3 -> 2.0.0-beta.0
+npm run release:npm -- --bump major --preid beta
 ```
 
-Explicit version:
+Install the current beta with:
 
 ```bash
-npm run release:npm -- --version 0.3.0
+npm install @volcengine/search-sdk-js@beta
 ```
 
-Use `--yes` in non-interactive environments:
+## Other Release Options
+
+Continue an existing beta, for example `1.3.0-beta.0 -> 1.3.0-beta.1`:
+
+```bash
+npm run release:npm:dry-run -- --bump prerelease
+npm run release:npm -- --bump prerelease
+```
+
+Promote a beta to its stable version:
+
+```bash
+npm run release:npm:dry-run -- --version 1.3.0 --tag latest
+npm run release:npm -- --version 1.3.0 --tag latest
+```
+
+Publish an alpha or release candidate with a matching npm tag:
+
+```bash
+npm run release:npm -- --bump minor --preid alpha --tag alpha
+npm run release:npm -- --bump minor --preid rc --tag rc
+```
+
+Skip the interactive confirmation in a non-interactive environment:
 
 ```bash
 npm run release:npm -- --bump patch --yes
 ```
-
-Without `--yes`, the script asks for a final `y` confirmation before changing version files, creating git metadata, or publishing.
-
-Stable releases publish with the `latest` dist-tag by default. Prereleases publish with the `beta` dist-tag by default unless `--tag` is provided.
-
-## What the Script Does
-
-The publish flow:
-
-1. Requires the current branch to have a git upstream.
-2. Requires `npm config get registry` to equal `https://registry.npmjs.org/`.
-3. Runs `npm whoami`.
-4. Fails if the target `vX.Y.Z` git tag already exists.
-5. Fails if `@volcengine/search-sdk-js@X.Y.Z` is already published.
-6. Runs `npm version X.Y.Z --no-git-tag-version`.
-7. Updates `package.json` so `scripts.gen:openapi` uses the same `npmVersion=X.Y.Z`.
-8. Runs `npm run verify`.
-9. Creates commit `chore: release vX.Y.Z` and tag `vX.Y.Z`.
-10. Runs `npm publish --tag <tag>`.
-11. Verifies `npm view @volcengine/search-sdk-js@X.Y.Z version`, prints dist-tags, and smoke-tests an exact-version install with CJS and ESM imports.
-12. Pushes the release commit to the configured upstream and pushes the `vX.Y.Z` tag.
-
-If a step fails, the script stops and does not auto-revert version changes, commits, tags, or published packages.
-
-If npm publish succeeds but git push fails, push the release commit and tag manually after resolving the git error.
 
 ## Troubleshooting
 
@@ -109,34 +108,25 @@ npm login
 npm whoami
 ```
 
-Dirty tracked worktree:
+Dirty tracked files:
 
 ```bash
 git status --short
 ```
 
-Missing or wrong upstream:
+Missing upstream:
 
 ```bash
-git branch --show-current
-git rev-parse --abbrev-ref --symbolic-full-name @{u}
-git branch --set-upstream-to=origin/master master
+# Create the current branch on origin and track it
+git push -u origin HEAD
+
+# Or track an existing remote branch
+git branch --set-upstream-to=origin/<branch> <branch>
 ```
 
-Existing release version:
+Version already exists:
 
 ```bash
 git tag --list vX.Y.Z
 npm view @volcengine/search-sdk-js@X.Y.Z version
 ```
-
-## Local Package Inspection
-
-To inspect the package contents without running the release flow:
-
-```bash
-npm run build
-npm pack --dry-run
-```
-
-Only `dist` and `README.md` are published through the `files` field.
