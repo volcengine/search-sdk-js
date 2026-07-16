@@ -10,16 +10,19 @@ import readline from "node:readline/promises";
 const EXPECTED_REGISTRY = "https://registry.npmjs.org/";
 const DEFAULT_PRERELEASE_ID = "beta";
 
-const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const scriptPath = fileURLToPath(import.meta.url);
+const projectRoot = path.resolve(path.dirname(scriptPath), "..");
 const packageJsonPath = path.join(projectRoot, "package.json");
 const packageLockPath = path.join(projectRoot, "package-lock.json");
 const npmBin = process.platform === "win32" ? "npm.cmd" : "npm";
 
-main().catch((error) => {
-  const message = error instanceof Error ? error.message : String(error);
-  console.error(`\nRelease failed: ${message}`);
-  process.exitCode = 1;
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === scriptPath) {
+  main().catch((error) => {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`\nRelease failed: ${message}`);
+    process.exitCode = 1;
+  });
+}
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
@@ -95,6 +98,7 @@ function parseArgs(args) {
     bump: undefined,
     version: undefined,
     preid: DEFAULT_PRERELEASE_ID,
+    preidProvided: false,
     tag: undefined,
     yes: false,
     dryRun: false,
@@ -112,6 +116,7 @@ function parseArgs(args) {
         break;
       case "--preid":
         options.preid = readOptionValue(args, ++index, "--preid");
+        options.preidProvided = true;
         break;
       case "--tag":
         options.tag = readOptionValue(args, ++index, "--tag");
@@ -162,9 +167,9 @@ function printHelp() {
 Successful releases push the release commit and git tag to the configured upstream.
 
 Usage:
-  npm run release:npm -- --bump patch [--yes]
-  npm run release:npm -- --bump minor [--yes]
-  npm run release:npm -- --bump major [--yes]
+  npm run release:npm -- --bump patch [--preid beta] [--tag beta] [--yes]
+  npm run release:npm -- --bump minor [--preid beta] [--tag beta] [--yes]
+  npm run release:npm -- --bump major [--preid beta] [--tag beta] [--yes]
   npm run release:npm -- --bump prerelease [--preid beta] [--tag beta] [--yes]
   npm run release:npm -- --version X.Y.Z [--tag latest] [--yes]
   npm run release:npm:dry-run -- --bump patch
@@ -172,7 +177,7 @@ Usage:
 Options:
   --bump patch|minor|major|prerelease  Compute the next version from package.json.
   --version X.Y.Z[-pre.N]              Publish an explicit version.
-  --preid <id>                         Prerelease identifier. Defaults to beta.
+  --preid <id>                         Publish a prerelease for the selected bump. Defaults to beta for prerelease bumps.
   --tag <tag>                          npm dist-tag. Defaults to latest, or beta for prereleases.
   --yes                                Skip the interactive publish confirmation.
   --dry-run                            Run checks and local verification without mutating tracked files or pushing.
@@ -196,10 +201,10 @@ function resolveTargetVersion(currentVersion, options) {
     return options.version;
   }
 
-  return incrementVersion(currentVersion, options.bump, options.preid);
+  return incrementVersion(currentVersion, options.bump, options.preid, options.preidProvided);
 }
 
-function incrementVersion(version, bump, preid) {
+function incrementVersion(version, bump, preid, preidProvided = false) {
   const parsed = parseVersion(version);
   if (!parsed) {
     throw new Error(`Invalid current version: ${version}`);
@@ -232,6 +237,10 @@ function incrementVersion(version, bump, preid) {
     }
   } else {
     throw new Error(`Unsupported bump: ${bump}`);
+  }
+
+  if (preidProvided && bump !== "prerelease") {
+    next.prerelease = [preid, "0"];
   }
 
   return formatVersion(next);
@@ -475,3 +484,5 @@ function formatArg(arg) {
 function log(message) {
   console.log(`[npm-publish] ${message}`);
 }
+
+export { incrementVersion, parseArgs, resolveTargetVersion };
