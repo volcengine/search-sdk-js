@@ -1,6 +1,6 @@
 {
   "name": "@volcengine/search-sdk-js",
-  "version": "0.6.0",
+  "version": "0.7.0-beta.0",
   "description": "Node.js SDK for Viking AI Search data-plane APIs.",
   "license": "Apache-2.0",
   "main": "./dist/index.cjs",
@@ -30,7 +30,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "gen:openapi": "rm -rf src/generated && openapi-generator-cli generate -g typescript-fetch -i generated/openapi.yaml -o src/generated --additional-properties=supportsES6=true,npmName=@volcengine/search-sdk-js,npmVersion=0.6.0,typescriptThreePlus=true,modelPropertyNaming=original --global-property apis,models,supportingFiles=runtime.ts,index.ts,apis/index.ts,models/index.ts,apiDocs=false,modelDocs=false",
+    "gen:openapi": "rm -rf src/generated && openapi-generator-cli generate -g typescript-fetch -i generated/openapi.yaml -o src/generated --additional-properties=supportsES6=true,npmName=@volcengine/search-sdk-js,npmVersion=0.7.0-beta.0,typescriptThreePlus=true,modelPropertyNaming=original --global-property apis,models,supportingFiles=runtime.ts,index.ts,apis/index.ts,models/index.ts,apiDocs=false,modelDocs=false",
     "build": "tsup",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run verify",
