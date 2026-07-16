@@ -25,6 +25,10 @@
     "dist",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "gen:openapi": "rm -rf src/generated && openapi-generator-cli generate -g typescript-fetch -i generated/openapi.yaml -o src/generated --additional-properties=supportsES6=true,npmName=@volcengine/search-sdk-js,npmVersion=0.6.0,typescriptThreePlus=true,modelPropertyNaming=original --global-property apis,models,supportingFiles=runtime.ts,index.ts,apis/index.ts,models/index.ts,apiDocs=false,modelDocs=false",
     "build": "tsup",
