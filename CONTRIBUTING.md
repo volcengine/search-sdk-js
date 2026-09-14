@@ -38,21 +38,70 @@ Before opening a pull request, run:
 npm test
 ```
 
-This runs type checking, unit tests, live API tests, the production build, and
-the package smoke test. During local development, these narrower commands are
-useful:
+`npm test` is the full local verification gate. It runs type checking, unit tests,
+live API tests, the production build, and the package smoke test. Live API
+failures block release verification by default.
+
+During local development, these narrower commands are useful:
 
 ```bash
-npm run typecheck
-npm run test:unit
-npm run test:watch
-npm run test:coverage
-npm run test:pack
+npm run typecheck      # Check TypeScript types.
+npm run test:unit      # Run the Vitest unit suite with mocked fetch responses.
+npm run test:live      # Run the real API integration suite.
+npm run test:watch     # Run Vitest in watch mode while developing.
+npm run test:coverage  # Generate a coverage report for hand-written runtime code.
+npm run test:pack      # Build and verify ESM/CJS exports, declarations, and package contents.
+npm run verify        # Same verification sequence used by npm test.
 ```
 
-Live tests require real Viking AI Search credentials. Configure them with
-environment variables or `test/live/.env`. If live credentials, network, or
-quota are temporarily unavailable, skip them explicitly:
+Unit tests use mocked API responses and do not require a Volcengine API key or
+network access. Coverage reporting excludes generated OpenAPI code under
+`src/generated` and does not enforce a coverage threshold.
+
+### Live API tests
+
+Live tests call real Viking AI Search APIs and are included in `npm run verify`
+and `npm test`. Configure them with shell environment variables or copy
+`test/live/.env.example` to `test/live/.env`.
+
+Authentication values, choose one mode:
+
+```bash
+SEARCH_NODE_LIVE_API_KEY=
+# Or:
+# SEARCH_NODE_LIVE_ACCESS_KEY_ID=
+# SEARCH_NODE_LIVE_SECRET_ACCESS_KEY=
+```
+
+Other required values:
+
+```bash
+SEARCH_NODE_LIVE_APPLICATION=
+SEARCH_NODE_LIVE_SEARCH_SCENE_ID=
+SEARCH_NODE_LIVE_RECOMMEND_SCENE_ID=
+SEARCH_NODE_LIVE_DATASET_ID=
+SEARCH_NODE_LIVE_ITEM_ID=
+SEARCH_NODE_LIVE_QUERY=
+```
+
+Optional values:
+
+```bash
+SEARCH_NODE_LIVE_REGION=cn-beijing
+SEARCH_NODE_LIVE_BASE_URL=
+SEARCH_NODE_LIVE_TIMEOUT_MS=30000
+SEARCH_NODE_LIVE_PAGE_SIZE=1
+SEARCH_NODE_LIVE_LIST_MAX_RESULTS=1
+SEARCH_NODE_LIVE_EXPECTED_MIN_RESULTS=1
+```
+
+The default live suite covers `search`, `recommend`, `getItem`, and `listItems`.
+It also runs `queryCompletion`, `queryRecommendation`, and `chatSearch`.
+`recommend()` uses `SEARCH_NODE_LIVE_RECOMMEND_SCENE_ID`; search-family APIs use
+`SEARCH_NODE_LIVE_SEARCH_SCENE_ID`.
+
+To skip live tests explicitly when credentials, network, or quota are
+temporarily unavailable:
 
 ```bash
 SEARCH_NODE_SKIP_LIVE_TESTS=1 npm run verify
